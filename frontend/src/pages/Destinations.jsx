@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { MapPin, Star, Heart, Clock, Users, TrendingUp } from 'lucide-react';
+import Footer from '../components/layout/Footer';
 
 export default function Destinations() {
     const [favorites, setFavorites] = useState(new Set());
+    const [filter, setFilter] = useState('All Destinations');
 
     const toggleFavorite = (id) => {
         const newFavorites = new Set(favorites);
@@ -14,11 +16,11 @@ export default function Destinations() {
         setFavorites(newFavorites);
     };
 
-    const destinations = [
+    const destinations = useMemo(() => [
         {
             id: 1,
             name: 'Paris, France',
-            image: 'bg-gradient-to-br from-blue-400 to-blue-600',
+            image: '/assets/destinations/paris,france.png',
             rating: 4.9,
             reviews: 2450,
             bestFor: 'Romance, Culture',
@@ -28,7 +30,7 @@ export default function Destinations() {
         {
             id: 2,
             name: 'Tokyo, Japan',
-            image: 'bg-gradient-to-br from-pink-400 to-red-600',
+            image: '/assets/destinations/tokyo.png',
             rating: 4.8,
             reviews: 1890,
             bestFor: 'Tech, Culture, Food',
@@ -38,7 +40,7 @@ export default function Destinations() {
         {
             id: 3,
             name: 'Barcelona, Spain',
-            image: 'bg-gradient-to-br from-yellow-400 to-orange-600',
+            image: '/assets/destinations/barcelona.png',
             rating: 4.7,
             reviews: 2100,
             bestFor: 'Art, Beach, Architecture',
@@ -48,7 +50,7 @@ export default function Destinations() {
         {
             id: 4,
             name: 'Bali, Indonesia',
-            image: 'bg-gradient-to-br from-green-400 to-teal-600',
+            image: '/assets/destinations/bali.png',
             rating: 4.8,
             reviews: 3200,
             bestFor: 'Beach, Spirituality, Budget',
@@ -58,7 +60,7 @@ export default function Destinations() {
         {
             id: 5,
             name: 'New York, USA',
-            image: 'bg-gradient-to-br from-red-400 to-purple-600',
+            image: '/assets/destinations/new york.png',
             rating: 4.6,
             reviews: 3890,
             bestFor: 'City Life, Broadway, Food',
@@ -68,7 +70,7 @@ export default function Destinations() {
         {
             id: 6,
             name: 'Dubai, UAE',
-            image: 'bg-gradient-to-br from-amber-400 to-orange-600',
+            image: '/assets/destinations/dubai.png',
             rating: 4.7,
             reviews: 2670,
             bestFor: 'Luxury, Desert, Shopping',
@@ -78,7 +80,7 @@ export default function Destinations() {
         {
             id: 7,
             name: 'Amsterdam, Netherlands',
-            image: 'bg-gradient-to-br from-cyan-400 to-blue-600',
+            image: '/assets/destinations/amsterdam.png',
             rating: 4.8,
             reviews: 2340,
             bestFor: 'Cycling, Canals, Art',
@@ -88,21 +90,46 @@ export default function Destinations() {
         {
             id: 8,
             name: 'London, UK',
-            image: 'bg-gradient-to-br from-indigo-400 to-purple-600',
+            image: '/assets/destinations/london.png',
             rating: 4.7,
             reviews: 3100,
             bestFor: 'History, Museums, Food',
             season: 'Summer',
             cost: '$$$'
         }
-    ];
+    ], []);
+
+    const filtered = useMemo(() => {
+        if (!filter || filter === 'All Destinations') return destinations;
+
+        return destinations.filter((d) => {
+            const best = d.bestFor.toLowerCase();
+            const cost = d.cost || '';
+            const f = filter.toLowerCase();
+
+            if (f.includes('budget')) {
+                return cost.includes('$') && !cost.includes('$$$') || best.includes('budget');
+            }
+            if (f.includes('luxury')) {
+                return cost.includes('$$$') || best.includes('luxury');
+            }
+            if (f.includes('beach')) return best.includes('beach');
+            if (f.includes('mountain')) return best.includes('mountain');
+            if (f.includes('cultur') || f.includes('culture')) return best.includes('culture') || best.includes('art');
+
+            return true;
+        });
+    }, [filter, destinations]);
 
     return (
         <div className="min-h-screen bg-white">
             {/* Hero Section */}
-            <div className="relative bg-gradient-to-br from-teal-400 via-teal-500 to-cyan-600 text-white py-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-5xl md:text-6xl font-bold mb-6">Explore Destinations</h1>
+            <div className="relative bg-gradient-to-br from-teal-400 via-teal-500 to-cyan-600 text-white py-20 group">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+                    <h1 className="text-5xl md:text-6xl font-bold mb-6 transform transition-transform duration-500 hover:scale-105 hover:tracking-wide">
+                        Explore Destinations
+                    </h1>
+                    <div className="w-28 h-1 rounded-full bg-gradient-to-r from-orange-400 to-yellow-400 mb-6 transition-all duration-700 group-hover:scale-105" />
                     <p className="text-xl md:text-2xl opacity-90 max-w-3xl">
                         Discover amazing places around the world, carefully curated for every type of traveler.
                     </p>
@@ -111,20 +138,22 @@ export default function Destinations() {
 
             {/* Filter Section */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div className="flex flex-wrap gap-4 mb-12">
-                    <FilterButton label="All Destinations" active />
-                    <FilterButton label="Budget Friendly" />
-                    <FilterButton label="Luxury" />
-                    <FilterButton label="Beach" />
-                    <FilterButton label="Mountains" />
-                    <FilterButton label="Cultural" />
-                </div>
+                    <div className="flex flex-wrap gap-4 mb-12">
+                        {['All Destinations', 'Budget Friendly', 'Luxury', 'Beach', 'Mountains', 'Cultural'].map((label) => (
+                            <FilterButton
+                                key={label}
+                                label={label}
+                                active={filter === label}
+                                onClick={() => setFilter(label)}
+                            />
+                        ))}
+                    </div>
             </div>
 
             {/* Destinations Grid */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    {destinations.map((destination) => (
+                    {filtered.map((destination) => (
                         <DestinationCard
                             key={destination.id}
                             destination={destination}
@@ -149,17 +178,19 @@ export default function Destinations() {
                     </button>
                 </div>
             </div>
+            <Footer />
         </div>
     );
 }
 
-function FilterButton({ label, active }) {
+function FilterButton({ label, active, onClick }) {
     return (
         <button
-            className={`px-6 py-2 rounded-full font-semibold transition ${active
-                    ? 'bg-teal-500 text-white'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                }`}
+            onClick={onClick}
+            className={`px-6 py-2 rounded-full font-semibold transition transform ${active
+                ? 'bg-teal-500 text-white shadow-lg scale-105'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 hover:scale-105'
+                } focus:outline-none focus:ring-2 focus:ring-teal-300`}
         >
             {label}
         </button>
@@ -168,8 +199,13 @@ function FilterButton({ label, active }) {
 
 function DestinationCard({ destination, isFavorite, onToggleFavorite }) {
     return (
-        <div className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all overflow-hidden group cursor-pointer">
-            <div className={`${destination.image} h-48 relative overflow-hidden`}>
+        <div className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all overflow-hidden group cursor-pointer transform hover:-translate-y-1">
+            <div className="h-48 relative overflow-hidden">
+                <img
+                    src={encodeURI(destination.image)}
+                    alt={destination.name}
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition duration-500"
+                />
                 <div className="absolute inset-0 bg-black opacity-20 group-hover:opacity-30 transition" />
                 <button
                     onClick={onToggleFavorite}
@@ -180,29 +216,32 @@ function DestinationCard({ destination, isFavorite, onToggleFavorite }) {
                             }`}
                     />
                 </button>
+                <div className="absolute left-4 bottom-4 bg-white bg-opacity-90 text-sm text-gray-700 px-3 py-1 rounded-full font-semibold">
+                    {destination.cost}
+                </div>
             </div>
 
             <div className="p-6">
                 <h3 className="font-bold text-xl mb-2">{destination.name}</h3>
 
-                <div className="flex items-center mb-4">
+                <div className="flex items-center mb-3">
                     <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
                     <span className="ml-2 font-semibold">{destination.rating}</span>
                     <span className="text-gray-500 text-sm ml-2">({destination.reviews})</span>
                 </div>
 
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {destination.bestFor.split(',').slice(0, 4).map((tag) => (
+                        <span key={tag} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                            {tag.trim()}
+                        </span>
+                    ))}
+                </div>
+
                 <div className="space-y-2 text-sm text-gray-600 mb-4">
                     <div className="flex items-center">
                         <MapPin className="w-4 h-4 mr-2 text-teal-600" />
-                        Best for: {destination.bestFor}
-                    </div>
-                    <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-2 text-teal-600" />
                         Best season: {destination.season}
-                    </div>
-                    <div className="flex items-center">
-                        <TrendingUp className="w-4 h-4 mr-2 text-teal-600" />
-                        Budget: {destination.cost}
                     </div>
                 </div>
 
